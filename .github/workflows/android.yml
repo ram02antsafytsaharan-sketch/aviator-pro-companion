@@ -4,8 +4,8 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - '**.zip'
-      - '.github/workflows/android.yml'
+      - '**/*.zip'
+      - '.github/workflows/android-apk.yml'
 
 jobs:
   build:
@@ -26,10 +26,10 @@ jobs:
 
       - name: Extract Android project
         run: |
-         ZIP_FILE=$(find . -type f -name 'AviatorProCompanion (5).zip' -print -quit)
+          ZIP_FILE=$(find . -type f -name 'AVIATOR-PRO-COMPANION-ROUND-START-LIVE-FIX.zip' -print -quit)
 
           if [ -z "$ZIP_FILE" ]; then
-            echo "Project ZIP not found in repository"
+            echo "New round-start/live-countdown ZIP not found"
             find . -type f
             exit 1
           fi
