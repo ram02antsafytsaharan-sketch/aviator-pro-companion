@@ -1,61 +1,60 @@
 name: Build AVIATOR PRO APK
 
-on:
-workflow_dispatch:
-push:
-paths:
-- "**/*.zip"
-- ".github/workflows/android.yml"
+"on":
+  workflow_dispatch:
+  push:
+    paths:
+      - "**/*.zip"
+      - ".github/workflows/android.yml"
 
 jobs:
-build:
-runs-on: ubuntu-latest
+  build:
+    runs-on: ubuntu-latest
 
-steps:
-  - name: Get project files
-    uses: actions/checkout@v4
+    steps:
+      - name: Get project files
+        uses: actions/checkout@v4
 
-  - name: Set up Java
-    uses: actions/setup-java@v4
-    with:
-      distribution: temurin
-      java-version: "17"
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
 
-  - name: Set up Android SDK
-    uses: android-actions/setup-android@v4
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
 
-  - name: Find and extract Android project
-    run: |
-      ZIP_FILE=$(find . -type f -name 'AVIATOR-PRO-COMPANION-ANDROID15-COMPAT-PATCH.zip' -print -quit)
+      - name: Find and extract Android project
+        run: |
+          ZIP_FILE=$(find . -type f -name 'AVIATOR-PRO-COMPANION-ANDROID15-COMPAT-PATCH.zip' -print -quit)
 
-      if [ -z "$ZIP_FILE" ]; then
-        echo "ERROR: Android 15 compatibility patch ZIP not found."
-        find . -type f -iname '*.zip'
-        exit 1
-      fi
+          if [ -z "$ZIP_FILE" ]; then
+            echo "Android 15 compatibility patch ZIP not found."
+            find . -type f -iname '*.zip'
+            exit 1
+          fi
 
-      echo "Found project ZIP: $ZIP_FILE"
-      mkdir -p extracted
-      unzip -q "$ZIP_FILE" -d extracted
+          mkdir -p extracted
+          unzip -q "$ZIP_FILE" -d extracted
 
-      GRADLEW=$(find extracted -type f -name gradlew -print -quit)
+          GRADLEW=$(find extracted -type f -name gradlew -print -quit)
 
-      if [ -z "$GRADLEW" ]; then
-        echo "ERROR: Gradle wrapper not found inside ZIP."
-        exit 1
-      fi
+          if [ -z "$GRADLEW" ]; then
+            echo "Gradle wrapper not found."
+            exit 1
+          fi
 
-      chmod +x "$GRADLEW"
-      PROJECT_DIR=$(dirname "$GRADLEW")
-      echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          chmod +x "$GRADLEW"
+          PROJECT_DIR=$(dirname "$GRADLEW")
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
-  - name: Build APK
-    working-directory: ${{ env.PROJECT_DIR }}
-    run: ./gradlew assembleDebug --no-daemon
+      - name: Build APK
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: ./gradlew assembleDebug --no-daemon
 
-  - name: Upload APK
-    uses: actions/upload-artifact@v4
-    with:
-      name: AVIATOR-PRO-APK
-      path: extracted/**/build/outputs/apk/debug/*.apk
-      if-no-files-found: error
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: AVIATOR-PRO-APK
+          path: extracted/**/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
