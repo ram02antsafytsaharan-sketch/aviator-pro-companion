@@ -1,6 +1,6 @@
 name: Build AVIATOR PRO APK
 
-"on":
+on:
 workflow_dispatch:
 push:
 paths:
