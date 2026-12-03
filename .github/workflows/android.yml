@@ -1,11 +1,11 @@
 name: Build AVIATOR PRO APK
 
-on:
+"on":
 workflow_dispatch:
 push:
 paths:
-- '**/*.zip'
-- '.github/workflows/android-apk.yml'
+- "**/*.zip"
+- ".github/workflows/android.yml"
 
 jobs:
 build:
@@ -19,7 +19,7 @@ steps:
     uses: actions/setup-java@v4
     with:
       distribution: temurin
-      java-version: '17'
+      java-version: "17"
 
   - name: Set up Android SDK
     uses: android-actions/setup-android@v4
@@ -29,8 +29,7 @@ steps:
       ZIP_FILE=$(find . -type f -name 'AVIATOR-PRO-COMPANION-ANDROID15-COMPAT-PATCH.zip' -print -quit)
 
       if [ -z "$ZIP_FILE" ]; then
-        echo "ERROR: AVIATOR-PRO-COMPANION-ANDROID15-COMPAT-PATCH.zip was not found."
-        echo "ZIP files available in repository:"
+        echo "ERROR: Android 15 compatibility patch ZIP not found."
         find . -type f -iname '*.zip'
         exit 1
       fi
@@ -42,15 +41,13 @@ steps:
       GRADLEW=$(find extracted -type f -name gradlew -print -quit)
 
       if [ -z "$GRADLEW" ]; then
-        echo "ERROR: Gradle wrapper (gradlew) was not found inside the ZIP."
-        find extracted -maxdepth 4 -type f
+        echo "ERROR: Gradle wrapper not found inside ZIP."
         exit 1
       fi
 
       chmod +x "$GRADLEW"
       PROJECT_DIR=$(dirname "$GRADLEW")
       echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
-      echo "Android project directory: $PROJECT_DIR"
 
   - name: Build APK
     working-directory: ${{ env.PROJECT_DIR }}
